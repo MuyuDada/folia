@@ -8,7 +8,9 @@ import {
 // 与主题生成不同，这里只有一个端点：provider 在 shared/lyricSegmentationService.mjs 内部按
 // 部署配置的 env 分支，客户端不需要知道服务端接的是哪家模型。
 export const config = {
-    runtime: 'edge',
+    // 思考型模型（本仓库用的中转站）单次 20~40s，Edge 的 25 秒门槛过不去，跑 Node 运行时。
+    runtime: 'nodejs',
+    maxDuration: 120,
 };
 
 const json = (body: unknown, status: number) => new Response(JSON.stringify(body), {
@@ -16,7 +18,7 @@ const json = (body: unknown, status: number) => new Response(JSON.stringify(body
     headers: { 'Content-Type': 'application/json' },
 });
 
-export default async function handler(req: Request) {
+async function handleRequest(req: Request) {
     if (req.method !== 'POST') {
         return json({ error: 'Method Not Allowed' }, 405);
     }
@@ -32,3 +34,5 @@ export default async function handler(req: Request) {
         return json({ error: message }, status);
     }
 }
+
+export default { fetch: handleRequest };

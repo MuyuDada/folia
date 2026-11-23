@@ -18,6 +18,8 @@ export const customAdapter = {
     defaultModel: DEFAULT_OPENAI_MODEL,
     temperature: { min: 0, max: 2 },
     stream: true,
+    // 未命名的网关缺省可能按流式回（New API 系就这样），非流式请求要明说。
+    sendsStreamFalse: true,
     tokenField: 'max_tokens',
     attempts(task) {
         return task === 'segmentation' ? GENERIC_REASONING_LADDER : PLAIN_ATTEMPTS;

@@ -7,7 +7,9 @@ import { sanitizeDualTheme } from "../shared/themeSanitizer.mjs";
 
 // 当前文件：Vercel OpenAI 兼容主题生成函数的 TypeScript 源文件。
 export const config = {
-    runtime: 'edge', // Use edge runtime for fetch support
+    // 思考型模型（本仓库用的中转站）单次 20~40s，Edge 的 25 秒门槛过不去，跑 Node 运行时。
+    runtime: 'nodejs',
+    maxDuration: 120,
 };
 
 const DEFAULT_OPENAI_CHAT_COMPLETIONS_URL = 'https://api.openai.com/v1/chat/completions';
@@ -320,7 +322,7 @@ const requestThemeContent = async (
     });
 };
 
-export default async function handler(req: Request) {
+async function handleRequest(req: Request) {
     if (req.method !== 'POST') {
         return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
             status: 405,
@@ -406,3 +408,5 @@ export default async function handler(req: Request) {
         });
     }
 }
+
+export default { fetch: handleRequest };

@@ -75,7 +75,11 @@ export const buildCompatibleBody = (adapter, { task, model, attempt, systemPromp
     const limit = budget ? { [adapter.tokenField]: budget } : {};
     // The bare flag plus only what the adapter asks for, to keep the surface other providers must
     // accept minimal.
-    const streaming = stream === true ? { stream: true, ...(adapter.streamExtras ?? {}) } : {};
+    // 未命名的兼容网关（custom 适配器）默认行为不可预测：有的缺省就回 SSE，让调用方解析失败。
+    // 有名有姓的 provider 默认就是非流式，不去改它们的线上格式。
+    const streaming = stream === true
+        ? { stream: true, ...(adapter.streamExtras ?? {}) }
+        : (adapter.sendsStreamFalse ? { stream: false } : {});
     const format = bare
         ? {}
         : { response_format: adapter.responseFormat?.(model, schema, schemaName) ?? { type: 'json_object' } };
