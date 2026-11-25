@@ -97,3 +97,6 @@ curl -s "https://<你的域名>/api/lx-source?op=status" | jq
 `OPENAI_API_SEND_STREAM_FALSE=1`：让非流式的 AI 请求显式带上 `stream: false`。New API 系的网关（例如
 `weapis.*`）在请求缺这个字段时按流式回 SSE，而主题生成是 `response.json()` 读的，会解析失败。有名有姓的
 provider（OpenAI / DeepSeek / Kimi / GLM / Qwen）本来默认非流式，不受这个变量影响。
+
+`OPENAI_API_NOTHINK=1`：让主题生成先尝试关掉思考（`reasoning_effort: none` → `chat_template_kwargs` → 不带），
+适合「思考型模型 + 网关十几秒超时（HTTP 524）」的组合。默认关闭，即主题生成不带任何推理参数。

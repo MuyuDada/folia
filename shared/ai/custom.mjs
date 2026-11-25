@@ -7,6 +7,9 @@ import { DEFAULT_OPENAI_MODEL } from './openai.mjs';
 // segmentation walks the generic ladder in REASONING_SUPPRESSION_ATTEMPTS and the other asks send
 // no reasoning parameter at all.
 
+// 主题生成默认不带任何推理参数（线上格式尽量小）；这个开关让未命名网关也能先关掉思考。
+const nothinkFirst = typeof process !== 'undefined' && process.env?.OPENAI_API_NOTHINK === '1';
+
 /** @type {import('./providerRegistry.mjs').AiAdapter} */
 export const customAdapter = {
     id: 'custom',
@@ -23,7 +26,10 @@ export const customAdapter = {
     sendsStreamFalse: typeof process !== 'undefined' && process.env?.OPENAI_API_SEND_STREAM_FALSE === '1',
     tokenField: 'max_tokens',
     attempts(task) {
-        return task === 'segmentation' ? GENERIC_REASONING_LADDER : PLAIN_ATTEMPTS;
+        if (task === 'segmentation') return GENERIC_REASONING_LADDER;
+        // 未命名网关后面可能是个思考型模型，而它前面又常有一层十几秒的代理超时：OPENAI_API_NOTHINK=1
+        // 时主题生成也走抑制阶梯，先试关掉思考（被拒就交给 attemptRunner 走到下一级）。
+        return nothinkFirst ? GENERIC_REASONING_LADDER : PLAIN_ATTEMPTS;
     },
     responseFormat: () => ({ type: 'json_object' }),
     models: COMPATIBLE_MODEL_CATALOGUE,
