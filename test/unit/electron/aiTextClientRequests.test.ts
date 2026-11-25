@@ -121,7 +121,6 @@ describe('the theme ask', () => {
                 messages: MESSAGES,
                 temperature: 0.2,
                 max_tokens: 8192,
-                stream: false,
                 response_format: { type: 'json_object' },
             },
         }]);
@@ -357,7 +356,6 @@ describe('the connection test', () => {
                 model: 'my-model',
                 messages: [{ role: 'user', content: 'hello' }],
                 max_tokens: 512,
-                stream: false,
             },
         }]);
     });

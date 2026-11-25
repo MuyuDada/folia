@@ -18,8 +18,9 @@ export const customAdapter = {
     defaultModel: DEFAULT_OPENAI_MODEL,
     temperature: { min: 0, max: 2 },
     stream: true,
-    // 未命名的网关缺省可能按流式回（New API 系就这样），非流式请求要明说。
-    sendsStreamFalse: true,
+    // 未命名的网关缺省可能按流式回（New API 系就这样），非流式请求要明说。默认不改变线上格式：
+    // 只有 OPENAI_API_SEND_STREAM_FALSE=1 时才补这个字段（见 docs/lx-source-bridge.md）。
+    sendsStreamFalse: typeof process !== 'undefined' && process.env?.OPENAI_API_SEND_STREAM_FALSE === '1',
     tokenField: 'max_tokens',
     attempts(task) {
         return task === 'segmentation' ? GENERIC_REASONING_LADDER : PLAIN_ATTEMPTS;

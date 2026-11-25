@@ -74,12 +74,12 @@ const DEPLOYMENTS: Array<[string, Deployment, Expected]> = [
     // Any other host is the custom adapter: the theme as before, segmentation from the generic ladder.
     ['another host and a temperature', { OPENAI_API_URL: 'https://relay.example.com/v1', OPENAI_API_TEMPERATURE: '0.2' },
         { url: 'https://relay.example.com/v1/chat/completions', model: 'gpt-5.6-luna',
-            theme: { temperature: 0.2, max_tokens: 8192, stream: false },
-            segmentation: { temperature: 0.2, max_tokens: 8192, stream: false, reasoning_effort: 'none' } }],
+            theme: { temperature: 0.2, max_tokens: 8192 },
+            segmentation: { temperature: 0.2, max_tokens: 8192, reasoning_effort: 'none' } }],
     ['an address that is not a URL', { OPENAI_API_URL: 'relay.example.com/v1/' },
         { url: 'relay.example.com/v1', model: 'gpt-5.6-luna',
-            theme: { temperature: 0.7, max_tokens: 8192, stream: false },
-            segmentation: { temperature: 0.7, max_tokens: 8192, stream: false, reasoning_effort: 'none' } }],
+            theme: { temperature: 0.7, max_tokens: 8192 },
+            segmentation: { temperature: 0.7, max_tokens: 8192, reasoning_effort: 'none' } }],
 ];
 
 afterEach(() => {

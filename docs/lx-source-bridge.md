@@ -91,3 +91,9 @@ curl -s "https://<你的域名>/api/lx-source?op=status" | jq
 
 本项目不含、不分发任何音源脚本；导入脚本的内容与用途由使用者自行负责。这里只做播放地址解析，不下载、
 不存储、不分发音频文件。平台条款与法律风险自担。
+
+## 一个和音源无关、但同在这份部署里的开关
+
+`OPENAI_API_SEND_STREAM_FALSE=1`：让非流式的 AI 请求显式带上 `stream: false`。New API 系的网关（例如
+`weapis.*`）在请求缺这个字段时按流式回 SSE，而主题生成是 `response.json()` 读的，会解析失败。有名有姓的
+provider（OpenAI / DeepSeek / Kimi / GLM / Qwen）本来默认非流式，不受这个变量影响。
