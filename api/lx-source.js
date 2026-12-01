@@ -271,8 +271,9 @@ const createLxApi = (info, onInited, onAlert) => ({
     version: '1.0.0',
     env: 'desktop',
     EVENT_NAMES,
+    // 有的脚本把 rawScript 的哈希当签名发给自己的服务端做完整性校验：不给原文就会被判成改过的脚本。
     get currentScriptInfo() {
-        return { ...info.current };
+        return { ...info.current, rawScript: info.raw };
     },
     on(name, handler) {
         if (typeof name !== 'string' || typeof handler !== 'function')
@@ -295,7 +296,7 @@ const createLxApi = (info, onInited, onAlert) => ({
             },
         },
         crypto: {
-            md5: (data) => createHash('md5').update(Buffer.isBuffer(data) ? data : String(data)).digest('hex'),
+            md5: (data) => createHash('md5').update(toBuffer(data)).digest('hex'),
             randomBytes: (size) => randomBytes(size),
             aesEncrypt: (buffer, mode, key, iv) => {
                 let algorithm = mode.toLowerCase();
@@ -341,7 +342,7 @@ const loadRuntime = async () => {
         for (const wake of waiters)
             wake();
     };
-    const lx = createLxApi({ current: runtime.info }, datas => {
+    const lx = createLxApi({ current: runtime.info, raw: code }, datas => {
         if (!isDict(datas) || datas.sources == null) {
             console.warn('[lx-source] 脚本发送的 inited 缺少 sources 字段，按空音源处理');
         }

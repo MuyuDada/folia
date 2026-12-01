@@ -349,12 +349,17 @@ const runZlib = (work: ZlibWork, input: unknown) => new Promise<Buffer>((resolve
 
 const handlers = new Map<string, LxHandler>();
 
-const createLxApi = (info: { current: ScriptInfo }, onInited: (datas: unknown) => void, onAlert: (datas: unknown) => void) => ({
+const createLxApi = (
+    info: { current: ScriptInfo; raw: string },
+    onInited: (datas: unknown) => void,
+    onAlert: (datas: unknown) => void,
+) => ({
     version: '1.0.0',
     env: 'desktop',
     EVENT_NAMES,
+    // 有的脚本把 rawScript 的哈希当签名发给自己的服务端做完整性校验：不给原文就会被判成改过的脚本。
     get currentScriptInfo() {
-        return { ...info.current };
+        return { ...info.current, rawScript: info.raw };
     },
     on(name: string, handler: unknown) {
         if (typeof name !== 'string' || typeof handler !== 'function') throw new TypeError('lx.on(name, handler) 参数不合法');
@@ -374,7 +379,7 @@ const createLxApi = (info: { current: ScriptInfo }, onInited: (datas: unknown) =
             },
         },
         crypto: {
-            md5: (data: unknown) => createHash('md5').update(Buffer.isBuffer(data) ? data : String(data)).digest('hex'),
+            md5: (data: unknown) => createHash('md5').update(toBuffer(data)).digest('hex'),
             randomBytes: (size: number) => randomBytes(size),
             aesEncrypt: (buffer: Buffer, mode: string, key: Buffer, iv: Buffer) => {
                 let algorithm = mode.toLowerCase();
@@ -432,7 +437,7 @@ const loadRuntime = async (): Promise<Runtime | null> => {
     };
 
     const lx = createLxApi(
-        { current: runtime.info },
+        { current: runtime.info, raw: code },
         datas => {
             if (!isDict(datas) || datas.sources == null) {
                 console.warn('[lx-source] 脚本发送的 inited 缺少 sources 字段，按空音源处理');
